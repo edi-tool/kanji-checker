@@ -135,3 +135,6 @@ Apache License 2.0 © 2026 ISHIKAWA, Natsuki（[LICENSE](LICENSE)）
 独自のマニュアル・解説記事は [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)、名称・ロゴは All Rights Reserved とします。第三者の著作物には各ライセンスが適用されます。開発元は [NOTICE](NOTICE) を参照してください。
 
 実行時に読み込む PDF.js（Apache-2.0）・Mammoth.js（BSD-2-Clause）は、それぞれのライセンスに従います。
+
+- Unicode 対応表の出典・条件：[Unicode License v3](THIRD_PARTY_LICENSES/Unicode-3.0.txt)（`kanji-normalize.js` の対応表部分）。
+- 人名用漢字リストの出典：[vaiorabbit/everyday_use_kanji（CC BY 4.0）](THIRD_PARTY_LICENSES/everyday_use_kanji-CC-BY-4.0.txt)。参照元の `mimneko/kanji-data` は CC0 1.0。

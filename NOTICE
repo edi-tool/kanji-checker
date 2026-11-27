@@ -9,3 +9,8 @@ License scope:
 - Original manuals and explanatory articles: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
 - Project names and logos: All Rights Reserved; no trademark permission is granted.
 - Third-party materials remain subject to their respective licenses and notices.
+
+Third-party attribution:
+- Unicode Character Database, EquivalentUnifiedIdeograph-18.0.0.txt (2026-02-03), © 2026 Unicode, Inc. Source: https://www.unicode.org/Public/18.0.0/ucd/EquivalentUnifiedIdeograph.txt. The CJK radical mappings in kanji-normalize.js are an extracted and reformatted subset. Unicode-3.0: THIRD_PARTY_LICENSES/Unicode-3.0.txt; official terms: https://www.unicode.org/license.txt.
+- vaiorabbit/everyday_use_kanji: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Source: https://github.com/vaiorabbit/everyday_use_kanji. The jinmei-kanji-data.js list was reformatted and supplemented with the 2026 addition per its source comments. Upstream attribution: THIRD_PARTY_LICENSES/everyday_use_kanji-CC-BY-4.0.txt.
+- mimneko/kanji-data: CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), as referenced in README; source: https://github.com/mimneko/kanji-data.
