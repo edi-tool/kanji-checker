@@ -100,6 +100,18 @@ Applies to original code; third-party materials and separately licensed content 
             *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
         }
 
+        .skip-link {
+            position: fixed;
+            z-index: 10;
+            top: .75rem;
+            left: .75rem;
+            padding: .65rem .9rem;
+            border-radius: .5rem;
+            background: var(--surface);
+            color: var(--accent-ink);
+        }
+        .skip-link:not(:focus) { clip-path: inset(50%); }
+
         /* Typography & Visual Theme */
         body {
             font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, Roboto, sans-serif;
@@ -238,6 +250,7 @@ Applies to original code; third-party materials and separately licensed content 
             resize: vertical;
         }
         .paste-box textarea:focus { border-color: var(--accent); }
+        .paste-box textarea[aria-invalid="true"] { border-color: var(--danger); }
 
         /* Error Message */
         .error-msg {
@@ -431,7 +444,7 @@ Applies to original code; third-party materials and separately licensed content 
         @media print {
             body { background: #fff; padding: 0; display: block; }
             .container { max-width: none; border: none; box-shadow: none; padding: 0; }
-            .et-bar, .drop-zone, .paste-box, #fileInput, #errorMsg, footer,
+            .skip-link, .et-bar, .drop-zone, .paste-box, #fileInput, #errorMsg, footer,
             .copy-btn, .print-btn, .report-btn { display: none !important; }
             .kanji-group, .summary, .distribution { break-inside: avoid; box-shadow: none; }
             .more-contexts > summary { display: none; }
@@ -561,6 +574,7 @@ footer a[href="https://edi-tool.github.io/"] { display: inline-flex; align-items
     </script>
 </head>
 <body>
+<a class="skip-link" href="#main-content">判定ツールへ移動</a>
 <nav class="et-bar" aria-label="現在地">
   <div class="et-bar-inner">
     <a class="et-home" href="https://edi-tool.github.io/"><span class="et-mark" aria-hidden="true"></span>edi-tool</a>
@@ -569,7 +583,7 @@ footer a[href="https://edi-tool.github.io/"] { display: inline-flex; align-items
   </div>
 </nav>
 
-    <div class="container">
+    <main class="container" id="main-content" tabindex="-1">
         <h1>常用漢字さん</h1>
         <span class="subtitle">PDF・Word(.docx)・テキストから、常用漢字表にない漢字（表外漢字）を指摘します。</span>
         
@@ -582,6 +596,7 @@ footer a[href="https://edi-tool.github.io/"] { display: inline-flex; align-items
         <details class="paste-box">
             <summary>文章を貼り付けて判定する</summary>
             <textarea id="pasteInput" rows="5" aria-label="判定する文章" placeholder="ここに文章を貼り付けてください"></textarea>
+            <p id="pasteError" class="error-msg" hidden>判定する文章を入力してください。</p>
             <button type="button" class="copy-btn" id="pasteBtn">この文章を判定</button>
         </details>
         <div id="errorMsg" class="error-msg" role="alert" aria-live="polite"></div>
@@ -589,7 +604,7 @@ footer a[href="https://edi-tool.github.io/"] { display: inline-flex; align-items
         <div id="resultArea" aria-live="polite">
             <p class="placeholder-text">ファイルを読み込むか文章を貼り付けると、検出された表外漢字と文脈が表示されます。</p>
         </div>
-    </div>
+    </main>
 
     <details class="et-about">
         <summary>使い方・よくある質問<span class="et-i et-i-chevron-down" aria-hidden="true"></span></summary>
@@ -625,7 +640,9 @@ footer a[href="https://edi-tool.github.io/"] { display: inline-flex; align-items
         const dropZone = document.getElementById('dropZone');
 
         fileInput.addEventListener('change', async function(e) {
-            await handleFile(e.target.files[0]);
+            const file = e.target.files[0];
+            if (file) clearPasteError();
+            await handleFile(file);
             // 同じファイルを連続で選択できるように値をリセット
             e.target.value = "";
         });
@@ -637,18 +654,37 @@ footer a[href="https://edi-tool.github.io/"] { display: inline-flex; align-items
         dropZone.addEventListener('drop', e => {
             dropZone.classList.remove('is-dragover');
             const file = e.dataTransfer && e.dataTransfer.files[0];
-            if (file) handleFile(file);
+            if (file) {
+                clearPasteError();
+                handleFile(file);
+            }
         });
 
-        // 貼り付けた文章の判定
+        // 貼り付け欄の入力エラーは、入力欄に関連付けてその場で案内する。
+        const pasteInput = document.getElementById('pasteInput');
+        const pasteError = document.getElementById('pasteError');
+
+        function clearPasteError() {
+            pasteError.hidden = true;
+            pasteInput.removeAttribute('aria-invalid');
+            pasteInput.removeAttribute('aria-describedby');
+        }
+
+        pasteInput.addEventListener('input', () => {
+            if (pasteInput.value.trim()) clearPasteError();
+        });
+
         document.getElementById('pasteBtn').addEventListener('click', () => {
-            const errorMsg = document.getElementById("errorMsg");
-            const text = document.getElementById('pasteInput').value;
-            errorMsg.textContent = "";
+            const text = pasteInput.value;
+            document.getElementById('errorMsg').textContent = '';
             if (!text.trim()) {
-                errorMsg.textContent = "※判定する文章を入力してください。";
+                pasteError.hidden = false;
+                pasteInput.setAttribute('aria-invalid', 'true');
+                pasteInput.setAttribute('aria-describedby', 'pasteError');
+                pasteInput.focus();
                 return;
             }
+            clearPasteError();
             analyzeKanji(text);
         });
 
